@@ -9,10 +9,19 @@ on:
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
 
 jobs:
   build-pdf:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
       - name: Check out repository
@@ -32,10 +41,29 @@ jobs:
 
           mv resume_ats.pdf QijinXu_Resume.pdf
 
-      - name: Upload PDF artifact
-        uses: actions/upload-artifact@v4
+      - name: Prepare GitHub Pages
+        run: |
+          mkdir -p public
+          cp QijinXu_Resume.pdf public/QijinXu_Resume.pdf
+          cat > public/index.html <<'EOF'
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <meta http-equiv="refresh" content="0; url=QijinXu_Resume.pdf">
+              <title>Qijin Xu Resume</title>
+            </head>
+            <body>
+              <a href="QijinXu_Resume.pdf">Download Qijin Xu's resume</a>
+            </body>
+          </html>
+          EOF
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
         with:
-          name: QijinXu-Resume
-          path: QijinXu_Resume.pdf
-          if-no-files-found: error
-          retention-days: 30
+          path: public
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
