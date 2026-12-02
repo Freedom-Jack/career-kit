@@ -14,7 +14,7 @@ My résumé is maintained in this repository. When I push updates, GitHub Action
 
 - **Résumé source** — One place to maintain and version my résumé.
 - **Automated PDF builds** — GitHub Actions renders an updated PDF on push without creating another repository commit.
-- **Stable public PDF** — The generated résumé is published as a latest-release asset.
+- **Stable public PDF** — The [résumé PDF](https://github.com/Freedom-Jack/career-kit/blob/main/QijinXu_Resume.pdf) opens directly in the browser and is updated automatically.
 
 ## Where it could go
 

@@ -44,3 +44,11 @@ jobs:
           else
             gh release create resume-latest QijinXu_Resume.pdf --latest --title "Latest Resume" --notes "The current résumé PDF, generated from resume_ats.tex."
           fi
+
+      - name: Commit updated PDF
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add QijinXu_Resume.pdf
+          git diff --cached --quiet || git commit -m "Update resume PDF [skip ci]"
+          git push
