@@ -1,11 +1,13 @@
 name: Build LaTeX PDF
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
     paths:
       - "resume_ats.tex"
+      - ".github/workflows/build-latex-pdf.yml"
 
 permissions:
   contents: read
