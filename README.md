@@ -6,15 +6,15 @@ A version-controlled home for my professional materials and the workflows that k
 
 ## How it works
 
-**Edit source → Push changes → GitHub Actions → Generate PDF → Portfolio**
+**Edit source → Push changes → GitHub Actions → Generate PDF artifact**
 
 My résumé is maintained in this repository. When I push updates, GitHub Actions builds a fresh PDF that can be accessed through my personal website.
 
 ## What's here today
 
 - **Résumé source** — One place to maintain and version my résumé.
-- **Automated PDF builds** — GitHub Actions renders an updated PDF on push.
-- **Portfolio integration** — A public home for the résumé linked from my website.
+- **Automated PDF builds** — GitHub Actions renders an updated PDF on push without creating another repository commit.
+- **Downloadable PDF artifact** — The generated résumé is available from the workflow run.
 
 ## Where it could go
 

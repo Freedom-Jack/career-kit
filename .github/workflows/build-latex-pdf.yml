@@ -8,7 +8,7 @@ on:
       - "resume_ats.tex"
 
 permissions:
-  contents: write      # allow the workflow to push commits
+  contents: read
 
 jobs:
   build-pdf:
@@ -32,17 +32,10 @@ jobs:
 
           mv resume_ats.pdf QijinXu_Resume.pdf
 
-      - name: Commit and push PDF
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-
-          git add QijinXu_Resume.pdf
-
-          # Commit only if there are changes
-          git commit -m "Auto-build PDF from LaTeX [skip ci]" || exit 0
-
-          # Push back to the same branch
-          git push
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Upload PDF artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: QijinXu-Resume
+          path: QijinXu_Resume.pdf
+          if-no-files-found: error
+          retention-days: 30
