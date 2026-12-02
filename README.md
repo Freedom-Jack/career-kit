@@ -6,14 +6,14 @@ A version-controlled home for my professional materials and the workflows that k
 
 ## How it works
 
-**Edit source → Push changes → GitHub Actions → Publish latest PDF release**
+**Edit source → Push changes → GitHub Actions → Update the browser-viewable PDF**
 
-My résumé is maintained in this repository. When I push updates, GitHub Actions builds a fresh PDF that can be accessed through my personal website.
+My résumé is maintained in this repository. When I push updates, GitHub Actions builds the PDF and updates its stable path in the repository.
 
 ## What's here today
 
 - **Résumé source** — One place to maintain and version my résumé.
-- **Automated PDF builds** — GitHub Actions renders an updated PDF on push without creating another repository commit.
+- **Automated PDF builds** — GitHub Actions rebuilds and commits the PDF only when the output changes.
 - **Stable public PDF** — The [résumé PDF](https://github.com/Freedom-Jack/career-kit/blob/main/QijinXu_Resume.pdf) opens directly in the browser and is updated automatically.
 
 ## Where it could go

@@ -34,17 +34,6 @@ jobs:
 
           mv resume_ats.pdf QijinXu_Resume.pdf
 
-      - name: Publish latest resume release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          if gh release view resume-latest > /dev/null 2>&1; then
-            gh release edit resume-latest --latest --title "Latest Resume" --notes "The current résumé PDF, generated from resume_ats.tex."
-            gh release upload resume-latest QijinXu_Resume.pdf --clobber
-          else
-            gh release create resume-latest QijinXu_Resume.pdf --latest --title "Latest Resume" --notes "The current résumé PDF, generated from resume_ats.tex."
-          fi
-
       - name: Commit updated PDF
         run: |
           git config user.name "github-actions[bot]"
