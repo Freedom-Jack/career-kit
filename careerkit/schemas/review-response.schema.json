@@ -1,0 +1,23 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["requestId", "suggestions"],
+  "properties": {
+    "requestId": {"type": "string"},
+    "suggestions": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "profile", "wording", "reason"],
+        "properties": {
+          "id": {"type": "string"},
+          "profile": {"type": "string", "enum": ["general", "architect", "director", "shared"]},
+          "wording": {"type": "string", "minLength": 1, "maxLength": 800},
+          "reason": {"type": "string", "minLength": 1, "maxLength": 300}
+        }
+      }
+    }
+  }
+}

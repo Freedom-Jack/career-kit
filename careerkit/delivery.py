@@ -2,12 +2,14 @@
 
 from pathlib import Path
 import re
-import shutil
+import sys
 import tempfile
 
-from .build import render_resume
+from .ats import PageOverflow
+from .build import install_files, render_resume
 from .model import ROOT, load_profiles, load_records, projection, write_json
 from .render import linkedin, write_website
+from .review import ReviewError, refresh_review
 
 REGULAR = Path("QijinXu_Resume.pdf")
 MANUAL = Path("manual")
@@ -38,42 +40,6 @@ def linkedin_review(root):
     return "\n".join(lines).rstrip() + "\n"
 
 
-def install_files(root, files, work):
-    """Replace generated files only. If a PDF is open and replacement fails, restore the previous set."""
-    lock = root / "build/.delivery.lock"
-    try:
-        lock.mkdir()
-    except FileExistsError:
-        raise ValueError("Another build is installing the delivery files; retry after it finishes") from None
-    installed = []
-    try:
-        for relative, source in files.items():
-            target = root / relative
-            if not target.resolve().is_relative_to(root):
-                raise ValueError("Delivery path points outside the repository")
-            target.parent.mkdir(parents=True, exist_ok=True)
-            backup = None
-            if target.exists():
-                if not target.is_file():
-                    raise ValueError(f"Expected a file at {relative}")
-                if target.read_bytes() == source.read_bytes():
-                    continue
-                backup = work / "previous" / relative
-                backup.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(target, backup)
-            source.replace(target)
-            installed.append((target, backup))
-    except BaseException:
-        for target, backup in reversed(installed):
-            if backup:
-                backup.replace(target)
-            else:
-                target.unlink()
-        raise
-    finally:
-        lock.rmdir()
-
-
 def build_collection(root=ROOT, *, text_only=False):
     root = Path(root).resolve()
     data, rules = load_records(root / "career.json")
@@ -87,14 +53,22 @@ def build_collection(root=ROOT, *, text_only=False):
     build_dir.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".delivery-", dir=build_dir) as tmp:
         work = Path(tmp)
-        files, selections = {}, {}
+        files, selections, pdf_checks = {}, {}, {}
         for name, target in PDF_PATHS.items():
             section = work / name
             section.mkdir()
-            selections[name] = render_resume(section, resume, profiles[name], "one-page", "ats", "",
-                                             pdf=not text_only, include_static=name == "general")
+            checks = {}
+            try:
+                selections[name] = render_resume(section, resume, profiles[name], "one-page", "ats", "",
+                                                 pdf=not text_only, include_static=name == "general", checks=checks)
+            except PageOverflow as error:
+                review_after_build(root, error.issue)
+                raise
             if not text_only:
                 files[target] = section / "resume.pdf"
+                pdf_checks[name] = checks["resume"]
+                if name == "general":
+                    pdf_checks["static"] = checks["resume-static"]
         if not text_only:
             files[STATIC] = work / "general/resume-static.pdf"
         draft = work / "linkedin.md"
@@ -106,7 +80,15 @@ def build_collection(root=ROOT, *, text_only=False):
         gaps = write_website(work / "website", site)
         files[SITE] = work / "website/content/resume.json"
         files[Path("build/website/resume.json")] = work / "website/resume.json"
-        write_json(work / "review.json", {"selection": selections, "websiteGaps": gaps})
+        write_json(work / "review.json", {"selection": selections, "websiteGaps": gaps, "pdfChecks": pdf_checks})
         files[Path("build/review.json")] = work / "review.json"
         install_files(root, files, work)
+    review_after_build(root, None if text_only else {})
     return root / (MANUAL / "LinkedIn/draft.md" if text_only else REGULAR)
+
+
+def review_after_build(root, fit):
+    try:
+        refresh_review(root, fit=fit)
+    except ReviewError as error:
+        print(f"Résumé review pending: {error}", file=sys.stderr)

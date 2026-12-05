@@ -1,6 +1,7 @@
 """Validate the authored records, apply publication permissions, then select claims."""
 
 import calendar
+from collections import Counter
 import datetime as dt
 import json
 import re
@@ -16,6 +17,39 @@ GROUPS = ("roles", "claims", "skills", "education", "awards", "certificates")
 CHANNELS = ("resume", "linkedin", "website")
 ID = re.compile(r"[a-z][a-z0-9-]*")
 FIELD = re.compile(r"\{([a-z][a-z0-9_]*)\}")
+ALIASES = (
+    ("RAG", "retrieval augmented generation"),
+    ("LLM", "LLMs", "large language model", "large language models"),
+    ("PII", "personally identifiable information"),
+    ("ML", "machine learning"),
+    ("MCP", "model context protocol"),
+    ("ETL", "extract transform load"),
+)
+QUALIFIERS = {
+    "target": r"\b(?:target(?:s|ed|ing)?|aim(?:s|ed|ing)?|goal|project(?:s|ed)|expect(?:s|ed)|intended)\b",
+    "estimate": r"\b(?:estimat(?:e|es|ed)|approx(?:\.|imately)?|about|roughly|projected)\b|[~≈]",
+}
+
+
+def check_rewrite(original, suggestion, metrics):
+    """Reject easily detectable changes in evidence before an owner reviews the prose."""
+    if Counter(FIELD.findall(suggestion)) != Counter(FIELD.findall(original)) or re.search(r"[{}]", FIELD.sub("", suggestion)):
+        raise ValueError("Keep the original metric placeholders")
+    numbers = r"\d+(?:[.,]\d+)*(?:%|\+)?"
+    if set(re.findall(numbers, FIELD.sub("", suggestion))) - set(re.findall(numbers, FIELD.sub("", original))):
+        raise ValueError("New numbers need a documented fact")
+    for name in FIELD.findall(suggestion):
+        kind = metrics[name]["kind"]
+        if kind in QUALIFIERS:
+            marker = "{" + name + "}"
+            clause = next(c for c in re.split(r"[,;.!?]\s+|\b(?:but|whereas)\b", suggestion, flags=re.I)
+                          if marker in c)
+            before, _, after = clause.partition(marker)
+            trailing = re.match(r"\s*[\[(]?\s*(?:" + QUALIFIERS[kind] + ")", after, re.I)
+            if not re.search(QUALIFIERS[kind], before, re.I) and not trailing:
+                raise ValueError(f"Keep the {kind} qualifier for {{{name}}}")
+    if re.search(r"\bdirect reports?\b", suggestion, re.I) and not re.search(r"\bdirect reports?\b", original, re.I):
+        raise ValueError("Direct reports require evidence in the source statement")
 
 
 def read_json(path):
@@ -109,6 +143,8 @@ def load_records(data_path=CAREER, rules_path=None, private_path=None):
         for wording in [claim["statement"], *claim.get("wording", {}).values()]:
             if set(FIELD.findall(wording)) - metrics or re.search(r"[{}]", FIELD.sub("", wording)):
                 raise ValueError(f"Invalid metric placeholder for {key}")
+        for wording in claim.get("profileWording", {}).values():
+            check_rewrite(claim.get("wording", {}).get("resume", claim["statement"]), wording, claim.get("metrics", {}))
     for key, award in data["awards"].items():
         if award["claim"] not in data["claims"]:
             raise ValueError(f"Unknown claim for {key}")
@@ -136,7 +172,7 @@ def load_profiles(path=PACKAGE / "views/profiles.json"):
                                "headline": {"type": "string", "minLength": 1},
                                "experienceFirst": {"type": "boolean"}}}}
     check_schema(profiles, schema)
-    return profiles
+    return {name: dict(profile, id=name) for name, profile in profiles.items()}
 
 
 def projection(data, rules, channel):
@@ -167,8 +203,17 @@ def projection(data, rules, channel):
     return result
 
 
+def topic_key(term):
+    return re.sub(r"[\s\u2010-\u2014-]+", " ", term.casefold()).strip()
+
+
+TOPIC_GROUP = {topic_key(term): group for group in ALIASES for term in group}
+
+
 def matches(text, term):
-    return bool(re.search(r"(?<!\w)" + re.escape(term) + r"(?!\w)", text, re.IGNORECASE))
+    haystack = topic_key(text)
+    variants = TOPIC_GROUP.get(topic_key(term), (term,))
+    return any(re.search(r"(?<!\w)" + re.escape(topic_key(v)) + r"(?!\w)", haystack) for v in variants)
 
 
 def select_claims(view, profile, length="full", jd=""):
@@ -196,9 +241,15 @@ def select_claims(view, profile, length="full", jd=""):
     return selected, decisions
 
 
-def claim_text(view, key, channel):
+def wording_for(record, channel, profile=None):
+    if channel == "resume" and profile in record.get("profileWording", {}):
+        return record["profileWording"][profile]
+    return record.get("wording", {}).get(channel, record["statement"])
+
+
+def claim_text(view, key, channel, profile=None):
     record = view["claims"][key]
-    wording = record.get("wording", {}).get(channel, record["statement"])
+    wording = wording_for(record, channel, profile)
     body = FIELD.sub(lambda m: record["metrics"][m[1]]["display"], wording)
     awards = [f"{a['title']} {a['date'][:4]}" for a in view["awards"].values() if a["claim"] == key]
     return (", ".join(awards) + ": " if awards else "") + body

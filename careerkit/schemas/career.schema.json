@@ -365,6 +365,11 @@
         "statement": {
           "$ref": "#/$defs/text"
         },
+        "profileWording": {
+          "type": "object",
+          "propertyNames": {"enum": ["general", "staff", "principal", "architect", "director"]},
+          "additionalProperties": {"$ref": "#/$defs/text"}
+        },
         "wording": {
           "type": "object",
           "properties": {

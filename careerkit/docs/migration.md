@@ -16,10 +16,29 @@ python career.py build
 | 静态版 | `manual/QijinXu_Resume_Static.pdf`。没有嵌入链接 |
 | 动手技术版 | `manual/QijinXu_Resume_Architect.pdf`。优先迁移代理、评估体系和系统实现 |
 | 管理方向版 | `manual/QijinXu_Resume_Engineering_Leadership.pdf`。突出跨团队决策、交付和业务结果 |
+| 简历审阅 | `manual/简历审阅.md` 展示原句、建议、理由和事实出处，供机主确认 |
 | LinkedIn | `manual/LinkedIn/draft.md` 供手动复制。`review.md` 打开私有核对笔记和原始差异 |
 | 网站 | `build/website/content/resume.json` 符合现有网站的输入契约。便携 JSON Resume 在 `build/website/resume.json` |
 
 只有手动勾选 GitHub Actions 的 `publish`，普通 PDF 和网站 JSON 才会更新到 `resume-pdf`。手动上传材料始终留在本机。源码分支不会收到 PDF 构建提交，其他人推进同一源码分支时才需要同步。
+
+## 简历审阅
+
+日常运行 `python career.py build`。四份 PDF 须为一页，且可按版式顺序回读姓名、邮箱、职称、日期和栏目。超页时保留上次成功的 PDF，提示具体版本、多出的行数和可优先精简的经历。机器检查结果在 `build/review.json` 的 `pdfChecks`。
+
+首次启用 AI 时，在装有已登录 Codex CLI 的本机运行一次以下命令。模型名称可换成该账户可用的名称。选择保存在本机，之后每次构建都会合并审阅发生变化的公开文案。GitHub Actions 全程离线审阅文案，仅使用本地规则。
+
+```sh
+python career.py review --model gpt-6.1-terra
+```
+
+普通版和静态版共享一次文案审阅。一个指标影响多个方向时也只发一次请求。成功结果按公开条目和使用它的版本缓存。相同内容重复构建的模型调用为零。断网或响应无效时，本机保留待审请求，同一输入的自动构建会跳过重试。恢复后可运行 `python career.py review`。清理 `build/ats/` 会同时清除本机模型选择和缓存。[Codex 非交互模式](https://developers.openai.com/codex/noninteractive/)
+
+也可以用当前 AI 对话或其他工具完成同一流程。运行 `python career.py review --prepare`，把 `build/ats/request.json` 中的本次变更与[响应格式](../schemas/review-response.schema.json)交给助手，将返回的 JSON 存到本地后运行 `python career.py review --import-result build/ats/answer.json`。答复需带相同的 `requestId`，可以返回零条建议。只有本地 Markdown 审阅报告会显示候选改稿。
+
+打开 `manual/简历审阅.md` 查看结果。采纳某个版本的建议时，在同一个 `career.json` 将报告提供的占位符原文写入对应贡献的 `profileWording.architect`、`profileWording.director` 或 `profileWording.general`。共享摘要在 `identity.summary`。奖项会由模板追加。新增事实、调整数值或更新所有渠道时，仍然直接改 `statement` 或 `metrics`。重新构建后检查版式。
+
+若要判断实际投递效果，可在 `private/` 中按方向和使用的源码提交记下相近岗位的投递数、首轮面试数与日期。同一岗位可能受其他因素影响，报告只列可核对的提取问题与改稿。
 
 ## 网站数据
 

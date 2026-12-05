@@ -49,7 +49,8 @@ def latex(view, selected, layout, length, profile):
         body.append(r"\section{Experience}")
     for employer, jobs in groupby(roles, key=lambda row: row[1]["name"]):
         for index, (key, job) in enumerate(jobs):
-            short_role = expanded and sum(len(claim_text(view, c, "resume")) for c in selected[key]) <= 650
+            profile_id = profile.get("id", "general")
+            short_role = expanded and sum(len(claim_text(view, c, "resume", profile_id)) for c in selected[key]) <= 650
             if short_role:
                 body.append(r"\par\noindent\begin{minipage}{\linewidth}\raggedright")
             if index == 0 or expanded:
@@ -59,7 +60,7 @@ def latex(view, selected, layout, length, profile):
                 title += r" \textnormal{(" + tex(job["employmentType"]) + ")}"
             body.append(r"\begin{resumeRole}{" + title + "}{" + tex(date_range(job)) + "}")
             for claim_id in selected[key]:
-                line = r"\item " + tex(claim_text(view, claim_id, "resume"))
+                line = r"\item " + tex(claim_text(view, claim_id, "resume", profile_id))
                 links = view["claims"][claim_id].get("links", [])
                 if links:
                     tags = [r"\linktag{" + tex(link["label"]) + "}{" + url_arg(link["url"]) + "}"

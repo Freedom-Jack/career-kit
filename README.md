@@ -13,6 +13,8 @@
 
 根目录的 `QijinXu_Resume.pdf` 是普通版。`manual/` 收好三份手动上传的简历和 LinkedIn 材料。上方 GitHub 链接可直接用在个人网站。
 
+构建会检查四份 PDF 的页数与文字读取顺序。本机的 `manual/简历审阅.md` 给出待确认的改稿。[启用增量 AI 审阅](careerkit/docs/migration.md#简历审阅)
+
 [首次安装、文件位置与发布](careerkit/docs/migration.md#日常使用) · [设计与验证](careerkit/docs/architecture.md)
 
 </details>

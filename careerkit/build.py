@@ -10,6 +10,7 @@ import tempfile
 
 from pypdf import PdfReader
 
+from .ats import PageOverflow, check_reading_order, compression_tip, expected_fields
 from .model import CAREER, ROOT, load_profiles, load_records, projection, select_claims, write_json
 from .render import linkedin, write_resume, write_website
 
@@ -27,13 +28,16 @@ def latexmk_path():
     return None
 
 
-def pdf_check(path, *, one_page, expected_links=None):
+def pdf_check(path, *, one_page, expected_links=None, fields=(), label=None, overflow_tip=(None, "")):
+    label = label or path.name
     reader = PdfReader(path)
     texts = [page.extract_text() or "" for page in reader.pages]
-    if not texts or any(not t.strip() for t in texts):
-        raise ValueError(f"No extractable text on a page of {path.name}")
     if one_page and len(texts) != 1:
-        raise ValueError(f"{path.name} has {len(texts)} pages; shorten the selection or choose --length full")
+        extra_lines = sum(len(t.strip().splitlines()) for t in texts[1:])
+        raise PageOverflow(label, len(texts), extra_lines, *overflow_tip)
+    if not texts or any(not t.strip() for t in texts):
+        raise ValueError(f"No extractable text on a page of {label}")
+    check_reading_order("\n".join(texts), fields, label)
     uris = []
     for page in reader.pages:
         for ref in page.get("/Annots", []):
@@ -41,11 +45,11 @@ def pdf_check(path, *, one_page, expected_links=None):
             if annotation.get("/Subtype") == "/Link":
                 uris.append(str(annotation.get("/A", {}).get("/URI", "")))
     if expected_links is not None and sorted(uris) != sorted(expected_links):
-        raise ValueError(f"Unexpected PDF link targets in {path.name}")
+        raise ValueError(f"Unexpected PDF link targets in {label}")
     return len(texts), len(uris)
 
 
-def compile_pdfs(stage, as_of, one_page, expected_links, include_static):
+def compile_pdfs(stage, as_of, one_page, expected_links, include_static, fields, profile_id, tip):
     engine = latexmk_path()
     if not engine:
         raise ValueError("Install latexmk and pdfLaTeX, or use --text-only")
@@ -61,13 +65,18 @@ def compile_pdfs(stage, as_of, one_page, expected_links, include_static):
     if proc.returncode:
         lines = proc.stdout.decode("utf-8", errors="replace").splitlines()
         raise ValueError("latexmk failed:\n" + "\n".join(lines[-35:]))
+    checks = {}
     for stem, links in targets.items():
-        pdf_check(stage / (stem + ".pdf"), one_page=one_page, expected_links=links)
+        label = profile_id + (" (static)" if stem == "resume-static" else "")
+        pages, count = pdf_check(stage / (stem + ".pdf"), one_page=one_page, expected_links=links,
+                                 fields=fields, label=label, overflow_tip=tip)
+        checks[stem] = {"pages": pages, "links": count, "fieldsChecked": len(fields)}
         for suffix in (".aux", ".fdb_latexmk", ".fls", ".log", ".out", ".synctex.gz"):
             (stage / (stem + suffix)).unlink(missing_ok=True)
+    return checks
 
 
-def render_resume(folder, resume, profile, length, layout, jd, *, pdf, include_static):
+def render_resume(folder, resume, profile, length, layout, jd, *, pdf, include_static, checks=None):
     selected, decisions = select_claims(resume, profile, length, jd)
     write_resume(folder, resume, selected, layout, length, profile, include_static=include_static)
     if pdf:
@@ -75,8 +84,49 @@ def render_resume(folder, resume, profile, length, layout, jd, *, pdf, include_s
         links.extend(p["url"] for p in resume["identity"]["profiles"])
         links.extend(link["url"] for keys in selected.values() for key in keys
                      for link in resume["claims"][key].get("links", []))
-        compile_pdfs(folder, resume["asOf"], length == "one-page", links, include_static)
+        fields = expected_fields(resume, selected, profile, layout == "reader" and length == "full")
+        profile_id = profile.get("id", "general")
+        result = compile_pdfs(folder, resume["asOf"], length == "one-page", links, include_static,
+                              fields, profile_id, compression_tip(resume, selected, profile_id))
+        if checks is not None:
+            checks.update(result)
     return decisions
+
+
+def install_files(root, files, work):
+    """Replace generated files only. If a PDF is open and replacement fails, restore the previous set."""
+    lock = root / "build/.delivery.lock"
+    try:
+        lock.mkdir()
+    except FileExistsError:
+        raise ValueError("Another build is installing the delivery files; retry after it finishes") from None
+    installed = []
+    try:
+        for relative, source in files.items():
+            target = root / relative
+            if not target.resolve().is_relative_to(root):
+                raise ValueError("Delivery path points outside the repository")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            backup = None
+            if target.exists():
+                if not target.is_file():
+                    raise ValueError(f"Expected a file at {relative}")
+                if target.read_bytes() == source.read_bytes():
+                    continue
+                backup = work / "previous" / relative
+                backup.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(target, backup)
+            source.replace(target)
+            installed.append((target, backup))
+    except BaseException:
+        for target, backup in reversed(installed):
+            if backup:
+                backup.replace(target)
+            else:
+                target.unlink()
+        raise
+    finally:
+        lock.rmdir()
 
 
 def build(profile="general", length="one-page", layout="ats", jd="", out=None, text_only=False,

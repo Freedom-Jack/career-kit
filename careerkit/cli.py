@@ -10,6 +10,7 @@ from .delivery import build_collection
 from .imports import import_linkedin, import_resume
 from .model import CAREER, ROOT, load_profiles, load_records, projection
 from .render import linkedin
+from .review import refresh_review
 
 
 def parser():
@@ -27,6 +28,11 @@ def parser():
     generate.add_argument("--jd", type=Path, help="Local plain-text job description")
     generate.add_argument("--out", type=Path, help="Dedicated bundle directory under build/")
     generate.add_argument("--text-only", action="store_true", help="Skip the PDF toolchain")
+    review = subs.add_parser("review", help="Review changed public wording across the four editions")
+    mode = review.add_mutually_exclusive_group()
+    mode.add_argument("--model", help="Use this Codex model and remember it locally after success")
+    mode.add_argument("--prepare", action="store_true", help="Prepare the portable JSON request offline")
+    mode.add_argument("--import-result", type=Path, help="Validate a response to the current request")
     subs.add_parser("prepare-tex", help="Generate inputs for the historical root LaTeX wrappers")
     subs.add_parser("linkedin", help="Print the approved LinkedIn draft without building a PDF")
     for name in ("import-linkedin", "import-resume"):
@@ -45,6 +51,11 @@ def main(argv=None):
             else:
                 print(build_collection(text_only=args.text_only))
                 print("Manual materials: manual/")
+                if not args.text_only:
+                    print("PDF checks passed: general, static, architect, director (one page each).")
+        elif args.command == "review":
+            path = refresh_review(model=args.model, response_path=args.import_result, prepare_only=args.prepare, retry=True)
+            sys.stdout.buffer.write((str(path) + "\n").encode("utf-8"))
         elif args.command == "prepare-tex":
             print(build(out=ROOT / "build/root-latex", text_only=True))
         elif args.command == "validate":
