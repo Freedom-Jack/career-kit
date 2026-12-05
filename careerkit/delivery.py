@@ -25,18 +25,18 @@ SITE = Path("build/website/content/resume.json")
 def linkedin_review(root):
     """Link to private local evidence without copying its contents into the handoff."""
     knowledge = root / "private/knowledge"
-    lines = ["# LinkedIn 核对", "", "本地审阅使用。可复制到 LinkedIn 的文案在 [draft.md](draft.md)。", ""]
+    lines = ["# LinkedIn review", "", "Copy the text for LinkedIn from [draft.md](draft.md).", ""]
     if (knowledge / "review-notes.md").is_file():
-        lines.extend(["[打开本机核对笔记](../../private/knowledge/review-notes.md)", ""])
+        lines.extend(["[Open local review notes](../../private/knowledge/review-notes.md)", ""])
     diffs = sorted(p for p in knowledge.glob("linkedin-*/comparison.json")
                    if re.fullmatch(r"linkedin-[0-9a-f]{16}", p.parent.name))
     if diffs:
-        lines.extend(["逐字段核对", ""])
+        lines.extend(["Field-by-field comparisons", ""])
         for path in diffs:
-            lines.append("- [导入快照 " + path.parent.name.removeprefix("linkedin-") + "](../../" +
+            lines.append("- [Import snapshot " + path.parent.name.removeprefix("linkedin-") + "](../../" +
                          path.relative_to(root).as_posix() + ")")
     else:
-        lines.append("运行 career.py import-linkedin 导入自己的资料后，再构建即可在这里打开逐字段比较。")
+        lines.append("Run `python career.py import-linkedin` with your source file, then rebuild to see comparisons here.")
     return "\n".join(lines).rstrip() + "\n"
 
 

@@ -127,7 +127,7 @@ class ReviewTests(unittest.TestCase):
         self.review(response_path=path)
         self.assertEqual(before, self.career.read_bytes())
         report = (self.root / REPORT).read_text(encoding="utf-8")
-        for term in ("Architect", "原句", "建议", "45%", "resume-2026-12", "{effort}"):
+        for term in ("Architect", "Original", "Suggestion", "45%", "resume-2026-12", "{effort}"):
             self.assertIn(term, report)
         self.edit(lambda d: d["allowlist"].pop("cgi-lead"))
         self.review(prepare_only=True)
