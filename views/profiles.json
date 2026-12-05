@@ -1,0 +1,42 @@
+{
+  "general": {
+    "priority": [],
+    "perRole": 4
+  },
+  "staff": {
+    "priority": [
+      "data engineering",
+      "reliability",
+      "evaluation",
+      "agents"
+    ],
+    "perRole": 3
+  },
+  "principal": {
+    "priority": [
+      "technical strategy",
+      "architecture",
+      "cross-functional",
+      "evaluation"
+    ],
+    "perRole": 3
+  },
+  "architect": {
+    "priority": [
+      "architecture",
+      "RAG",
+      "migration",
+      "PII"
+    ],
+    "perRole": 3
+  },
+  "director": {
+    "priority": [
+      "leadership",
+      "cross-functional",
+      "delivery",
+      "business impact"
+    ],
+    "perRole": 2
+  }
+}

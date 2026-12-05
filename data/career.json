@@ -1,0 +1,457 @@
+{
+  "$schema": "../schemas/career.schema.json",
+  "version": 1,
+  "dataset": "real",
+  "asOf": "2026-12-04",
+  "sources": {
+    "resume-2026-12": {
+      "kind": "resume",
+      "scope": "public",
+      "reference": "https://github.com/Freedom-Jack/career-kit/blob/41d5c03391ebf36e0d5f962ac494a844694f3054/resume_ats.tex",
+      "description": "Owner-maintained résumé. The normalized records below are statements from this edition, not independent verification."
+    }
+  },
+  "identity": {
+    "source": "resume-2026-12",
+    "state": "documented",
+    "name": "Qijin Xu",
+    "label": "Lead AI/ML Architect and Tech Lead",
+    "email": "qxjack@gmail.com",
+    "summary": "Lead AI/ML Architect and Tech Lead at CGI's AI Center of Excellence with 5+ years delivering LLM agents, RAG platforms, and ML systems to enterprise production for world-leading global organizations.",
+    "recognition": {
+      "awards": ["impact-2026", "impact-2024"],
+      "context": "spanning agent architecture, evaluation, technical leadership, and multi-cloud AI delivery"
+    },
+    "profiles": [
+      {
+        "network": "GitHub",
+        "username": "Freedom-Jack",
+        "label": "github.com/Freedom-Jack",
+        "url": "https://github.com/Freedom-Jack"
+      },
+      {
+        "network": "LinkedIn",
+        "username": "qijin-x-4899671a9",
+        "label": "linkedin.com/in/qijin-x",
+        "url": "https://www.linkedin.com/in/qijin-x-4899671a9/"
+      },
+      {
+        "network": "Website",
+        "username": "qijinxu.com",
+        "label": "qijinxu.com",
+        "url": "https://qijinxu.com/"
+      }
+    ]
+  },
+  "roles": {
+    "cgi-lead": {
+      "source": "resume-2026-12",
+      "state": "documented",
+      "name": "CGI Inc.",
+      "position": "Lead AI/ML Architect | Tech Lead, AI Center of Excellence",
+      "startDate": "2025-01"
+    },
+    "cgi-architect": {
+      "source": "resume-2026-12",
+      "state": "documented",
+      "name": "CGI Inc.",
+      "position": "Data Architect and Engineering Lead, Senior Consultant",
+      "startDate": "2023-08",
+      "endDate": "2024-12"
+    },
+    "cgi-engineer": {
+      "source": "resume-2026-12",
+      "state": "documented",
+      "name": "CGI Inc.",
+      "position": "Data Engineer, Consultant",
+      "startDate": "2021-08",
+      "endDate": "2023-07"
+    },
+    "york-ra": {
+      "source": "resume-2026-12",
+      "state": "documented",
+      "name": "Elder Laboratory, York University",
+      "position": "Research Assistant, Computer Vision",
+      "employmentType": "part-time",
+      "startDate": "2020-05",
+      "endDate": "2021-08"
+    }
+  },
+  "claims": {
+    "email-agent": {
+      "source": "resume-2026-12",
+      "state": "documented",
+      "role": "cgi-lead",
+      "kind": "project",
+      "name": "Enterprise email agent",
+      "topics": [
+        "agents",
+        "LLM",
+        "delivery",
+        "business impact"
+      ],
+      "statement": "Led development of an LLM-powered Email Agent for enterprise email workflows, achieving {autonomy} autonomous handling across {volume} emails per month.",
+      "wording": {
+        "linkedin": "I led development of an LLM-powered email agent for enterprise workflows. It handled {autonomy} autonomously across {volume} emails per month."
+      },
+      "metrics": {
+        "autonomy": {
+          "display": "89%",
+          "kind": "reported"
+        },
+        "volume": {
+          "display": "2,000+",
+          "kind": "reported"
+        }
+      }
+    },
+    "migration-agent": {
+      "source": "resume-2026-12",
+      "state": "documented",
+      "role": "cgi-lead",
+      "kind": "project",
+      "name": "Legacy-language migration agent",
+      "topics": [
+        "LangGraph",
+        "RAG",
+        "vLLM",
+        "architecture",
+        "PII",
+        "agents",
+        "migration"
+      ],
+      "statement": "Lead development of a migration agent for a proprietary legacy language using LangGraph, RAG, vLLM, grammar constraints, PII controls, and business-rule extraction, targeting {effort} less manual work.",
+      "metrics": {
+        "effort": {
+          "display": "50%",
+          "kind": "target"
+        }
+      }
+    },
+    "evaluation": {
+      "source": "resume-2026-12",
+      "state": "documented",
+      "role": "cgi-lead",
+      "kind": "contribution",
+      "name": "Agent evaluation",
+      "topics": [
+        "evaluation",
+        "regression",
+        "LLM-as-a-Judge",
+        "architecture",
+        "technical strategy"
+      ],
+      "statement": "Architected a scalable agent evaluation pipeline with SME-adjudicated rubrics, reference cases, regression suites, and calibrated LLM-as-a-Judge evaluators for decision tasks with noisy and conflicting human labels."
+    },
+    "technical-leadership": {
+      "source": "resume-2026-12",
+      "state": "documented",
+      "role": "cgi-lead",
+      "kind": "leadership",
+      "name": "Cross-functional AI delivery",
+      "topics": [
+        "leadership",
+        "architecture",
+        "delivery",
+        "cross-functional",
+        "technical strategy"
+      ],
+      "statement": "Drive technical direction across {initiatives} AI initiatives for a leading global enterprise, guiding architecture and delivery across a cross-functional team of {team}.",
+      "metrics": {
+        "initiatives": {
+          "display": "13+",
+          "kind": "reported"
+        },
+        "team": {
+          "display": "about 20",
+          "kind": "reported"
+        }
+      }
+    },
+    "rag-chatbot": {
+      "source": "resume-2026-12",
+      "state": "documented",
+      "role": "cgi-architect",
+      "kind": "project",
+      "name": "Enterprise RAG chatbot",
+      "topics": [
+        "RAG",
+        "LLM",
+        "LangChain",
+        "Azure",
+        "AWS",
+        "GCP",
+        "architecture",
+        "business impact",
+        "delivery"
+      ],
+      "statement": "Designed and shipped an enterprise RAG chatbot (LangChain, Azure/AWS/GCP). Achieved {resolution} autonomous resolution for {users} users and {roi} ROI in {period}.",
+      "metrics": {
+        "resolution": {
+          "display": "~90%",
+          "kind": "reported"
+        },
+        "users": {
+          "display": "50,000+",
+          "kind": "reported"
+        },
+        "roi": {
+          "display": "525%",
+          "kind": "reported"
+        },
+        "period": {
+          "display": "12 months",
+          "kind": "reported"
+        }
+      },
+      "links": [
+        {
+          "label": "Product",
+          "url": "https://www.cgi.com/canada/en-ca/insurance-chatbot"
+        },
+        {
+          "label": "Coverage",
+          "url": "https://www.cgi.com/canada/en-ca/article/insurance/ai-chatbots-insurance-are-transforming-customer-service"
+        }
+      ]
+    },
+    "data-lineage": {
+      "source": "resume-2026-12",
+      "state": "documented",
+      "role": "cgi-architect",
+      "kind": "project",
+      "name": "Multi-source data lineage",
+      "topics": [
+        "OpenLineage",
+        "data lineage",
+        "incident analysis",
+        "data engineering"
+      ],
+      "statement": "Built OpenLineage automation for multi-source lineage and LLM-assisted incident root-cause analysis."
+    },
+    "regulatory-updates": {
+      "source": "resume-2026-12",
+      "state": "documented",
+      "role": "cgi-architect",
+      "kind": "impact",
+      "name": "Regulatory rule updates",
+      "topics": [
+        "LLM",
+        "automation",
+        "business impact"
+      ],
+      "statement": "Automated regulatory rule updates with LLMs for a multinational, cutting manual work by {reduction}.",
+      "metrics": {
+        "reduction": {
+          "display": "~80%",
+          "kind": "reported"
+        }
+      }
+    },
+    "loss-ratio": {
+      "source": "resume-2026-12",
+      "state": "documented",
+      "role": "cgi-engineer",
+      "kind": "project",
+      "name": "Loss-ratio model",
+      "topics": [
+        "machine learning",
+        "Python",
+        "T-SQL",
+        "data engineering",
+        "business impact"
+      ],
+      "statement": "Shipped a machine learning (Gradient-Boost + Logistic Regression) loss-ratio model that lifted recovered fraud losses {gain} vs a leading global enterprise benchmark, batch-scoring in a Python/T-SQL pipeline.",
+      "metrics": {
+        "gain": {
+          "display": "321%",
+          "kind": "reported"
+        }
+      }
+    },
+    "policy-data": {
+      "source": "resume-2026-12",
+      "state": "documented",
+      "role": "cgi-engineer",
+      "kind": "responsibility",
+      "name": "Policy database and reporting",
+      "topics": [
+        "SQL Server",
+        "ETL",
+        "data engineering",
+        "reliability",
+        "delivery"
+      ],
+      "statement": "Managed Canada's largest auto-insurance policy-history database ({size}, SQL Server) at {uptime} uptime with {latency} median queries. Built ETL/ELT for {marts} data marts, cutting report runtime from {before} to {after} min.",
+      "metrics": {
+        "size": {
+          "display": "2 TB",
+          "kind": "reported"
+        },
+        "uptime": {
+          "display": "99.9%",
+          "kind": "reported"
+        },
+        "latency": {
+          "display": "sub-200 ms",
+          "kind": "reported"
+        },
+        "marts": {
+          "display": "22+",
+          "kind": "reported"
+        },
+        "before": {
+          "display": "30",
+          "kind": "reported"
+        },
+        "after": {
+          "display": "5",
+          "kind": "reported"
+        }
+      }
+    },
+    "attentivevision": {
+      "source": "resume-2026-12",
+      "state": "documented",
+      "role": "york-ra",
+      "kind": "project",
+      "name": "AttentiveVision",
+      "topics": [
+        "computer vision",
+        "PyTorch",
+        "TensorFlow",
+        "OpenCV",
+        "evaluation"
+      ],
+      "statement": "AttentiveVision, a CNN-LSTM hockey-broadcast analytics pipeline (PyTorch/TensorFlow, OpenCV): {map} mAP event detection, player tracking under {latency} at {fps}, Cohen's kappa {kappa} annotation reliability.",
+      "metrics": {
+        "map": {
+          "display": "70%+",
+          "kind": "reported"
+        },
+        "latency": {
+          "display": "100 ms",
+          "kind": "reported"
+        },
+        "fps": {
+          "display": "30 FPS",
+          "kind": "reported"
+        },
+        "kappa": {
+          "display": "0.92+",
+          "kind": "reported"
+        }
+      }
+    }
+  },
+  "skills": {
+    "languages": {
+      "source": "resume-2026-12",
+      "state": "documented",
+      "name": "Languages",
+      "keywords": [
+        "Python",
+        "Java",
+        "Go",
+        "SQL (T-SQL, PostgreSQL)",
+        "JavaScript",
+        "C++"
+      ]
+    },
+    "ai-ml": {
+      "source": "resume-2026-12",
+      "state": "documented",
+      "name": "AI/ML",
+      "keywords": [
+        "PyTorch",
+        "LangGraph",
+        "Retrieval-Augmented Generation (RAG)",
+        "AI agents",
+        "agentic workflows",
+        "Model Context Protocol (MCP)",
+        "Large Language Models (LLMs)",
+        "FAISS",
+        "Pinecone",
+        "OpenAI API",
+        "vLLM",
+        "JAX"
+      ]
+    },
+    "data-streaming": {
+      "source": "resume-2026-12",
+      "state": "documented",
+      "name": "Data/Streaming",
+      "keywords": [
+        "Apache Spark",
+        "Kafka",
+        "Airflow",
+        "Data Lineage (OpenLineage)",
+        "Redis"
+      ]
+    },
+    "cloud-systems": {
+      "source": "resume-2026-12",
+      "state": "documented",
+      "name": "Cloud/Infra and Systems",
+      "keywords": [
+        "Azure",
+        "GCP",
+        "AWS",
+        "Docker",
+        "Kubernetes",
+        "Terraform",
+        "Microservices",
+        "gRPC",
+        "CI/CD"
+      ]
+    }
+  },
+  "education": {
+    "york-cs": {
+      "source": "resume-2026-12",
+      "state": "documented",
+      "institution": "York University",
+      "studyType": "Bachelor of Science",
+      "area": "Computer Science, Specialized Honours",
+      "startDate": "2017",
+      "endDate": "2020",
+      "score": "3.9/4.0",
+      "honors": [
+        "First in Class",
+        "Dean’s List (all semesters)"
+      ]
+    }
+  },
+  "awards": {
+    "impact-2026": {
+      "source": "resume-2026-12",
+      "state": "documented",
+      "title": "CGI Impact Award",
+      "date": "2026",
+      "awarder": "CGI",
+      "claim": "email-agent"
+    },
+    "impact-2024": {
+      "source": "resume-2026-12",
+      "state": "documented",
+      "title": "CGI Impact Award",
+      "date": "2024",
+      "awarder": "CGI",
+      "claim": "rag-chatbot"
+    }
+  },
+  "certificates": {
+    "azure-architect": {
+      "source": "resume-2026-12",
+      "state": "documented",
+      "name": "Microsoft Certified: Azure Solutions Architect Expert",
+      "issuer": "Microsoft"
+    },
+    "google-developer": {
+      "source": "resume-2026-12",
+      "state": "documented",
+      "name": "Google Cloud Professional Cloud Developer",
+      "issuer": "Google Cloud"
+    }
+  }
+}

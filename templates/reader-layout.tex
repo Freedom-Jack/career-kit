@@ -1,0 +1,13 @@
+% A reading copy uses unruled headings and reserves more space for long-form text.
+\titleformat{\section}{\large\sffamily\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{6pt}{2pt}
+\ifdefined\ResumeExpanded
+  \setlength{\textwidth}{6.4in}
+  \setlength{\oddsidemargin}{0.05in}
+  \setlength{\textheight}{9in}
+  \setlength{\topmargin}{-0.55in}
+  \AtBeginDocument{\fontsize{12}{16}\selectfont}
+  \setlist[itemize]{leftmargin=*,itemsep=4pt,topsep=4pt,parsep=0pt}
+  \titlespacing*{\section}{0pt}{12pt}{6pt}
+  \pagestyle{plain}
+\fi

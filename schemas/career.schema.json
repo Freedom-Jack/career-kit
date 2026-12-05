@@ -1,0 +1,571 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Career knowledge base",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "const": 1
+    },
+    "dataset": {
+      "enum": [
+        "real",
+        "example"
+      ]
+    },
+    "asOf": {
+      "type": "string",
+      "format": "date"
+    },
+    "sources": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "identity": {
+      "$ref": "#/$defs/identity"
+    },
+    "roles": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/role"
+      }
+    },
+    "claims": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/claim"
+      }
+    },
+    "skills": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/skill"
+      }
+    },
+    "education": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/education"
+      }
+    },
+    "awards": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/award"
+      }
+    },
+    "certificates": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/certificate"
+      }
+    }
+  },
+  "required": [
+    "$schema",
+    "version",
+    "dataset",
+    "asOf",
+    "sources",
+    "identity",
+    "roles",
+    "claims",
+    "skills",
+    "education",
+    "awards",
+    "certificates"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^[12][0-9]{3}(-(0[1-9]|1[0-2])(-([012][0-9]|3[01]))?)?$"
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "resume",
+            "linkedin-export",
+            "owner",
+            "evidence"
+          ]
+        },
+        "scope": {
+          "enum": [
+            "public",
+            "private"
+          ]
+        },
+        "reference": {
+          "$ref": "#/$defs/text"
+        },
+        "description": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "required": [
+        "kind",
+        "scope",
+        "reference"
+      ],
+      "additionalProperties": false
+    },
+    "profile": {
+      "type": "object",
+      "properties": {
+        "network": {
+          "$ref": "#/$defs/text"
+        },
+        "username": {
+          "$ref": "#/$defs/text"
+        },
+        "label": {
+          "$ref": "#/$defs/text"
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://[^\\s{}\\\\]+$"
+        }
+      },
+      "required": [
+        "network",
+        "username",
+        "label",
+        "url"
+      ],
+      "additionalProperties": false
+    },
+    "link": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/text"
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://[^\\s{}\\\\]+$"
+        }
+      },
+      "required": [
+        "label",
+        "url"
+      ],
+      "additionalProperties": false
+    },
+    "metric": {
+      "type": "object",
+      "properties": {
+        "display": {
+          "$ref": "#/$defs/text"
+        },
+        "kind": {
+          "enum": [
+            "reported",
+            "target",
+            "estimate"
+          ]
+        }
+      },
+      "required": [
+        "display",
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "identity": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "state": {
+          "enum": [
+            "documented",
+            "pending",
+            "conflict",
+            "retired"
+          ]
+        },
+        "locator": {
+          "$ref": "#/$defs/text"
+        },
+        "name": {
+          "$ref": "#/$defs/text"
+        },
+        "label": {
+          "$ref": "#/$defs/text"
+        },
+        "email": {
+          "type": "string",
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "summary": {
+          "$ref": "#/$defs/text"
+        },
+        "recognition": {
+          "type": "object",
+          "properties": {
+            "awards": {"type": "array", "items": {"$ref": "#/$defs/text"}, "minItems": 1, "uniqueItems": true},
+            "context": {"$ref": "#/$defs/text"}
+          },
+          "required": ["awards", "context"],
+          "additionalProperties": false
+        },
+        "profiles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/profile"
+          }
+        }
+      },
+      "required": [
+        "source",
+        "state",
+        "name",
+        "label",
+        "email",
+        "summary",
+        "profiles"
+      ],
+      "additionalProperties": false
+    },
+    "role": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "state": {
+          "enum": [
+            "documented",
+            "pending",
+            "conflict",
+            "retired"
+          ]
+        },
+        "locator": {
+          "$ref": "#/$defs/text"
+        },
+        "name": {
+          "$ref": "#/$defs/text"
+        },
+        "position": {
+          "$ref": "#/$defs/text"
+        },
+        "startDate": {
+          "$ref": "#/$defs/date"
+        },
+        "endDate": {
+          "$ref": "#/$defs/date"
+        },
+        "employmentType": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "required": [
+        "source",
+        "state",
+        "name",
+        "position",
+        "startDate"
+      ],
+      "additionalProperties": false
+    },
+    "claim": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "state": {
+          "enum": [
+            "documented",
+            "pending",
+            "conflict",
+            "retired"
+          ]
+        },
+        "locator": {
+          "$ref": "#/$defs/text"
+        },
+        "role": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "kind": {
+          "enum": [
+            "project",
+            "contribution",
+            "leadership",
+            "impact",
+            "responsibility"
+          ]
+        },
+        "name": {
+          "$ref": "#/$defs/text"
+        },
+        "topics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "statement": {
+          "$ref": "#/$defs/text"
+        },
+        "wording": {
+          "type": "object",
+          "properties": {
+            "resume": {"$ref": "#/$defs/text"},
+            "linkedin": {"$ref": "#/$defs/text"},
+            "website": {"$ref": "#/$defs/text"}
+          },
+          "additionalProperties": false
+        },
+        "metrics": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/metric"
+          }
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/link"
+          }
+        }
+      },
+      "required": [
+        "source",
+        "state",
+        "role",
+        "kind",
+        "name",
+        "topics",
+        "statement"
+      ],
+      "additionalProperties": false
+    },
+    "skill": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "state": {
+          "enum": [
+            "documented",
+            "pending",
+            "conflict",
+            "retired"
+          ]
+        },
+        "locator": {
+          "$ref": "#/$defs/text"
+        },
+        "name": {
+          "$ref": "#/$defs/text"
+        },
+        "keywords": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "source",
+        "state",
+        "name",
+        "keywords"
+      ],
+      "additionalProperties": false
+    },
+    "education": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "state": {
+          "enum": [
+            "documented",
+            "pending",
+            "conflict",
+            "retired"
+          ]
+        },
+        "locator": {
+          "$ref": "#/$defs/text"
+        },
+        "institution": {
+          "$ref": "#/$defs/text"
+        },
+        "studyType": {
+          "$ref": "#/$defs/text"
+        },
+        "area": {
+          "$ref": "#/$defs/text"
+        },
+        "startDate": {
+          "$ref": "#/$defs/date"
+        },
+        "endDate": {
+          "$ref": "#/$defs/date"
+        },
+        "score": {
+          "$ref": "#/$defs/text"
+        },
+        "honors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      },
+      "required": [
+        "source",
+        "state",
+        "institution",
+        "studyType",
+        "area",
+        "startDate",
+        "endDate"
+      ],
+      "additionalProperties": false
+    },
+    "award": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "state": {
+          "enum": [
+            "documented",
+            "pending",
+            "conflict",
+            "retired"
+          ]
+        },
+        "locator": {
+          "$ref": "#/$defs/text"
+        },
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "date": {
+          "$ref": "#/$defs/date"
+        },
+        "awarder": {
+          "$ref": "#/$defs/text"
+        },
+        "claim": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        }
+      },
+      "required": [
+        "source",
+        "state",
+        "title",
+        "date",
+        "awarder",
+        "claim"
+      ],
+      "additionalProperties": false
+    },
+    "certificate": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "state": {
+          "enum": [
+            "documented",
+            "pending",
+            "conflict",
+            "retired"
+          ]
+        },
+        "locator": {
+          "$ref": "#/$defs/text"
+        },
+        "name": {
+          "$ref": "#/$defs/text"
+        },
+        "issuer": {
+          "$ref": "#/$defs/text"
+        },
+        "date": {
+          "$ref": "#/$defs/date"
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://[^\\s{}\\\\]+$"
+        }
+      },
+      "required": [
+        "source",
+        "state",
+        "name",
+        "issuer"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

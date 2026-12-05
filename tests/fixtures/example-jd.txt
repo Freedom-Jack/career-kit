@@ -1,0 +1,2 @@
+Synthetic job description for selection tests, without candidate information.
+Prioritize evaluation, regression, LLM-as-a-Judge and technical strategy.

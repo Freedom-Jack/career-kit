@@ -1,0 +1,91 @@
+\documentclass[letterpaper,11pt]{article}
+
+% Essential packages for ATS
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage[usenames,dvipsnames]{color}
+\pdfinfoomitdate=1
+\pdfsuppressptexinfo=15
+\pdftrailerid{}
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=*, itemsep=-2pt, topsep=0pt, partopsep=0pt, parsep=0pt} % Tighter lists
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\ifdefined\ResumeStatic
+  \newcommand{\resumelink}[2]{#2}
+  \newcommand{\resourcelinks}[1]{}
+\else
+  \usepackage{hyperref}
+  \definecolor{ResumeLinkColor}{RGB}{10,102,194}
+  \hypersetup{
+      colorlinks=true,
+      linkcolor=ResumeLinkColor,
+      urlcolor=ResumeLinkColor,
+      pdfborder={0 0 0},
+  }
+  \newcommand{\resumelink}[2]{\href{#1}{#2}}
+  \newcommand{\resourcelinks}[1]{\hspace{0.5em}\hfill\mbox{\footnotesize #1}}
+\fi
+\input{glyphtounicode}
+\pdfgentounicode=1
+
+% Page setup
+\pagestyle{empty}
+
+% Margins - optimized for one page
+\addtolength{\oddsidemargin}{-0.5in}
+\addtolength{\evensidemargin}{-0.5in}
+\addtolength{\textwidth}{1in}
+\addtolength{\topmargin}{-.75in}
+\addtolength{\textheight}{1.5in}
+
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+% Section formatting
+\titleformat{\section}{
+  \vspace{-8pt}\raggedright\fontsize{13.5pt}{15.5pt}\selectfont\bfseries
+}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+
+% Custom commands
+\newcommand{\companyline}[2]{%
+  \vspace{3pt}%
+  \noindent{\bfseries\fontsize{12.5pt}{13.8pt}\selectfont #1}\hfill{\fontsize{11.5pt}{13pt}\selectfont #2}\par
+  \vspace{1pt}%
+}
+
+\newcommand{\roleline}[2]{%
+  \noindent{\bfseries\fontsize{11pt}{12.5pt}\selectfont #1}\hfill{\fontsize{10.5pt}{12pt}\selectfont #2}\par
+  \vspace{1pt}%
+}
+
+\newcommand{\resumeSubheading}[4]{
+  \vspace{4pt}
+  \noindent\textbf{#1}\hfill #2\par
+  \noindent\textbf{#3}\hfill #4\par
+  \vspace{2pt}
+}
+
+\newcommand{\resumeCompany}[2]{
+  \companyline{#1}{#2}
+}
+
+\newcommand{\daterange}[2]{#1 -- #2}
+
+\newcommand{\linktag}[2]{%
+  \resumelink{#2}{\textcolor{ResumeLinkColor}{\textsc{#1}}}%
+}
+
+\newenvironment{resumeRole}[2]{
+  \roleline{#1}{#2}
+  \begin{itemize}
+}{
+  \end{itemize}
+  \vspace{4pt}
+}
+%%LAYOUT%%
+\begin{document}
+%%CONTENT%%
+\end{document}
