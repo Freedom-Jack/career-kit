@@ -9,7 +9,9 @@ from urllib.parse import urlsplit
 
 from jsonschema import Draft202012Validator, Draft7Validator, FormatChecker
 
-ROOT = Path(__file__).resolve().parent.parent
+PACKAGE = Path(__file__).resolve().parent
+ROOT = PACKAGE.parent
+CAREER = ROOT / "career.json"
 GROUPS = ("roles", "claims", "skills", "education", "awards", "certificates")
 CHANNELS = ("resume", "linkedin", "website")
 ID = re.compile(r"[a-z][a-z0-9-]*")
@@ -53,10 +55,11 @@ def check_url(url):
         raise ValueError("Profile and evidence links must be HTTPS URLs without credentials")
 
 
-def load_records(data_path=ROOT / "data/career.json", rules_path=ROOT / "views/allowlist.json", private_path=None):
+def load_records(data_path=CAREER, rules_path=None, private_path=None):
     data = read_json(data_path)
-    check_schema(data, read_json(ROOT / "schemas/career.schema.json"))
-    if Path(data_path).resolve() == (ROOT / "data/career.json").resolve():
+    schema = read_json(PACKAGE / "schemas/career.schema.json")
+    check_schema(data, schema)
+    if Path(data_path).resolve() == CAREER.resolve():
         if data["dataset"] != "real" or any(s["scope"] != "public" for s in data["sources"].values()):
             raise ValueError("The tracked career file must contain public real records only")
     if private_path:
@@ -72,8 +75,9 @@ def load_records(data_path=ROOT / "data/career.json", rules_path=ROOT / "views/a
             if group != "sources" and any(r.get("source") not in sources for r in records.values()):
                 raise ValueError("Every supplemental record must reference a private source")
             data[group].update(records)
-        check_schema(data, read_json(ROOT / "schemas/career.schema.json"))
-    rules = read_json(rules_path)
+        check_schema(data, schema)
+    embedded = data.get("allowlist", {})
+    rules = read_json(rules_path) if rules_path else embedded
     ids = {"identity"}
     entries = [("identity", data["identity"])]
     for group in GROUPS:
@@ -110,23 +114,27 @@ def load_records(data_path=ROOT / "data/career.json", rules_path=ROOT / "views/a
             raise ValueError(f"Unknown claim for {key}")
     if set(data["identity"].get("recognition", {}).get("awards", [])) - data["awards"].keys():
         raise ValueError("Recognition references an unknown award")
-    if not isinstance(rules, dict) or set(rules) - ids:
+    if not isinstance(rules, dict) or (set(rules) | set(embedded)) - ids:
         raise ValueError("Allowlist contains unknown record IDs")
     for key, channels in rules.items():
         if (not isinstance(channels, list) or not all(c in CHANNELS for c in channels)
                 or len(channels) != len(set(channels))):
             raise ValueError(f"Invalid allowlist channels for {key}")
+    if rules_path and "allowlist" in data:
+        rules = {k: [c for c in channels if c in embedded.get(k, [])] for k, channels in rules.items()}
     return data, rules
 
 
-def load_profiles(path=ROOT / "views/profiles.json"):
+def load_profiles(path=PACKAGE / "views/profiles.json"):
     profiles = read_json(path)
     schema = {"type": "object", "minProperties": 1, "propertyNames": {"pattern": "^" + ID.pattern + "$"},
               "additionalProperties": {"type": "object", "required": ["priority", "perRole"],
                 "additionalProperties": False,
                 "properties": {"priority": {"type": "array", "uniqueItems": True,
                                            "items": {"type": "string", "minLength": 1}},
-                               "perRole": {"type": "integer", "minimum": 1}}}}
+                               "perRole": {"type": "integer", "minimum": 1},
+                               "headline": {"type": "string", "minLength": 1},
+                               "experienceFirst": {"type": "boolean"}}}}
     check_schema(profiles, schema)
     return profiles
 
@@ -214,4 +222,4 @@ def position(role):
 
 
 def check_json_resume(payload):
-    check_schema(payload, read_json(ROOT / "schemas/upstream/jsonresume-v1.2.1.json"), Draft7Validator)
+    check_schema(payload, read_json(PACKAGE / "schemas/upstream/jsonresume-v1.2.1.json"), Draft7Validator)

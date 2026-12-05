@@ -41,15 +41,17 @@ class PublishTests(unittest.TestCase):
             git(work, "commit", "-qm", "source")
             git(work, "push", "-q", "origin", "HEAD:main")
             source_sha = git(work, "rev-parse", "HEAD")
-            artifacts = runner / "reviewed-pdfs"
-            artifacts.mkdir(parents=True)
-            regular = artifacts / "resume.pdf"
+            artifacts = runner / "reviewed-career"
+            (artifacts / "website").mkdir(parents=True)
+            regular = artifacts / "QijinXu_Resume.pdf"
             regular.write_bytes(b"simulated artifact 1")
-            (artifacts / "resume-static.pdf").write_bytes(b"simulated static artifact")
+            feed = artifacts / "website/resume.json"
+            feed.write_bytes(b'{"fixture":1}\n')
+            (artifacts / "private-note.md").write_text("fixture manual material", encoding="utf-8")
             def publish(sha):
                 git(work, "switch", "-q", "--detach", source_sha)
                 env = dict(os.environ, RUNNER_TEMP=runner.as_posix(), GITHUB_SHA=sha)
-                return subprocess.run([bash_path(), (ROOT / "tools/publish-pdfs.sh").as_posix()],
+                return subprocess.run([bash_path(), (ROOT / "careerkit/tools/publish-pdfs.sh").as_posix()],
                                       cwd=work, env=env, capture_output=True)
             def pdf_tip():
                 return git(remote, "rev-parse", "resume-pdf")
@@ -58,6 +60,14 @@ class PublishTests(unittest.TestCase):
             first_tip = pdf_tip()
             self.assertEqual(publish(source_sha).returncode, 0)
             self.assertEqual(pdf_tip(), first_tip)
+            # Migrate from the historical branch which also contained the static PDF.
+            (work / "QijinXu_Resume_Static.pdf").write_bytes(b"legacy fixture")
+            git(work, "add", "QijinXu_Resume_Static.pdf")
+            git(work, "commit", "-qm", "legacy static")
+            git(work, "push", "-q", "origin", "HEAD:resume-pdf")
+            self.assertEqual(publish(source_sha).returncode, 0)
+            self.assertNotIn("Static", git(remote, "ls-tree", "-r", "--name-only", "resume-pdf"))
+            first_tip = pdf_tip()
             regular.write_bytes(b"simulated artifact 2")
             self.assertNotEqual(publish("0000000").returncode, 0)
             self.assertEqual(pdf_tip(), first_tip)
@@ -66,6 +76,11 @@ class PublishTests(unittest.TestCase):
             self.assertEqual(publish(source_sha).returncode, 0)
             self.assertNotEqual(pdf_tip(), first_tip)
             self.assertEqual(git(remote, "rev-parse", "main"), source_sha)
-            self.assertEqual(git(remote, "ls-tree", "--name-only", "resume-pdf").splitlines(),
-                             ["QijinXu_Resume.pdf", "QijinXu_Resume_Static.pdf"])
+            before_feed_change = pdf_tip()
+            feed.write_bytes(b'{"fixture":2}\n')
+            self.assertEqual(publish(source_sha).returncode, 0)
+            self.assertNotEqual(before_feed_change, pdf_tip())
+            self.assertEqual(git(remote, "show", "resume-pdf:website/resume.json"), '{"fixture":2}')
+            self.assertEqual(git(remote, "ls-tree", "-r", "--name-only", "resume-pdf").splitlines(),
+                             ["QijinXu_Resume.pdf", "website/resume.json"])
             self.assertEqual(git(remote, "tag", "--list"), "")

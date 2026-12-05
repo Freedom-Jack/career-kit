@@ -33,6 +33,14 @@
     "identity": {
       "$ref": "#/$defs/identity"
     },
+    "allowlist": {
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z][a-z0-9-]*$"},
+      "additionalProperties": {
+        "type": "array", "uniqueItems": true,
+        "items": {"enum": ["resume", "linkedin", "website"]}
+      }
+    },
     "roles": {
       "type": "object",
       "propertyNames": {

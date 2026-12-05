@@ -10,8 +10,8 @@ import tempfile
 
 from pypdf import PdfReader
 
-from .model import ROOT, load_profiles, load_records, projection, select_claims
-from .render import write_views
+from .model import CAREER, ROOT, load_profiles, load_records, projection, select_claims, write_json
+from .render import linkedin, write_resume, write_website
 
 MARKER = ".career-kit-generated"
 
@@ -45,27 +45,42 @@ def pdf_check(path, *, one_page, expected_links=None):
     return len(texts), len(uris)
 
 
-def compile_pdfs(stage, as_of, one_page, expected_links):
+def compile_pdfs(stage, as_of, one_page, expected_links, include_static):
     engine = latexmk_path()
     if not engine:
         raise ValueError("Install latexmk and pdfLaTeX, or use --text-only")
     date = dt.datetime.fromisoformat(as_of).replace(tzinfo=dt.timezone.utc)
     env = dict(os.environ, SOURCE_DATE_EPOCH=str(int(date.timestamp())), FORCE_SOURCE_DATE="1", TZ="UTC")
     env["PATH"] = str(Path(engine).parent) + os.pathsep + env.get("PATH", "")
+    targets = {"resume": expected_links}
+    if include_static:
+        targets["resume-static"] = []
     proc = subprocess.run([engine, "-norc", "-pdf", "-interaction=nonstopmode", "-halt-on-error",
-                           "-file-line-error", "-latexoption=-no-shell-escape", "resume.tex", "resume-static.tex"],
+                           "-file-line-error", "-latexoption=-no-shell-escape", *(stem + ".tex" for stem in targets)],
                           cwd=stage, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     if proc.returncode:
         lines = proc.stdout.decode("utf-8", errors="replace").splitlines()
         raise ValueError("latexmk failed:\n" + "\n".join(lines[-35:]))
-    for stem, links in (("resume", expected_links), ("resume-static", [])):
+    for stem, links in targets.items():
         pdf_check(stage / (stem + ".pdf"), one_page=one_page, expected_links=links)
         for suffix in (".aux", ".fdb_latexmk", ".fls", ".log", ".out", ".synctex.gz"):
             (stage / (stem + suffix)).unlink(missing_ok=True)
 
 
+def render_resume(folder, resume, profile, length, layout, jd, *, pdf, include_static):
+    selected, decisions = select_claims(resume, profile, length, jd)
+    write_resume(folder, resume, selected, layout, length, profile, include_static=include_static)
+    if pdf:
+        links = ["mailto:" + resume["identity"]["email"]]
+        links.extend(p["url"] for p in resume["identity"]["profiles"])
+        links.extend(link["url"] for keys in selected.values() for key in keys
+                     for link in resume["claims"][key].get("links", []))
+        compile_pdfs(folder, resume["asOf"], length == "one-page", links, include_static)
+    return decisions
+
+
 def build(profile="general", length="one-page", layout="ats", jd="", out=None, text_only=False,
-          data_path=ROOT / "data/career.json", rules_path=ROOT / "views/allowlist.json"):
+          data_path=CAREER, rules_path=None):
     data, rules = load_records(data_path, rules_path)
     profiles = load_profiles()
     if profile not in profiles:
@@ -78,21 +93,18 @@ def build(profile="general", length="one-page", layout="ats", jd="", out=None, t
     if data["dataset"] == "example" and dest.is_relative_to((ROOT / "build/career").resolve()):
         raise ValueError("Example data belongs in a separate bundle outside build/career/")
     views = {name: projection(data, rules, name) for name in ("resume", "linkedin", "website")}
-    resume = views["resume"]
-    selected, decisions = select_claims(resume, profiles[profile], length, jd)
     dest.parent.mkdir(parents=True, exist_ok=True)
     # Each writer owns its staging directory. Only one writer may exchange a named bundle.
     with tempfile.TemporaryDirectory(prefix=".career-", dir=dest.parent) as tmp:
         work = Path(tmp)
         stage = work / "result"
         stage.mkdir()
-        write_views(stage, resume, views["linkedin"], views["website"], selected, decisions, profile, length, layout)
-        if not text_only:
-            links = ["mailto:" + resume["identity"]["email"]]
-            links.extend(p["url"] for p in resume["identity"]["profiles"])
-            links.extend(link["url"] for keys in selected.values() for key in keys
-                         for link in resume["claims"][key].get("links", []))
-            compile_pdfs(stage, data["asOf"], length == "one-page", links)
+        decisions = render_resume(stage, views["resume"], profiles[profile], length, layout, jd,
+                                  pdf=not text_only, include_static=True)
+        (stage / "linkedin.md").write_text(linkedin(views["linkedin"]), encoding="utf-8", newline="\n")
+        gaps = write_website(stage / "website", views["website"])
+        write_json(stage / "review.json", {"profile": profile, "length": length, "template": layout,
+                                          "selection": decisions, "websiteGaps": gaps})
         (stage / MARKER).write_text("career-kit v1\n", encoding="ascii")
         lock = dest.with_name("." + dest.name + ".lock")
         try:

@@ -8,7 +8,7 @@ from pypdf import PdfReader
 
 from careerkit.build import build, latexmk_path, pdf_check
 from careerkit.imports import compare, import_linkedin, read_linkedin
-from careerkit.model import (ROOT, check_json_resume, claim_text, load_profiles, load_records,
+from careerkit.model import (CAREER, ROOT, check_json_resume, claim_text, load_profiles, load_records,
                              projection, read_json, select_claims, write_json)
 from careerkit.render import linkedin, website
 
@@ -22,10 +22,10 @@ class CareerTests(unittest.TestCase):
         self.folder = Path(self.temp.name)
         self.data, self.rules = load_records()
         self.data["dataset"] = "example"  # All mutations live only in this fixture.
-        self.original = (ROOT / "data/career.json").read_bytes()
+        self.original = CAREER.read_bytes()
 
     def tearDown(self):
-        self.assertEqual(self.original, (ROOT / "data/career.json").read_bytes())
+        self.assertEqual(self.original, CAREER.read_bytes())
 
     def inputs(self):
         data, policy = self.folder / "fixture.json", self.folder / "allow.json"

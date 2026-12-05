@@ -6,8 +6,9 @@ from zipfile import BadZipFile
 from pypdf.errors import PdfReadError
 
 from .build import build
+from .delivery import build_collection
 from .imports import import_linkedin, import_resume
-from .model import ROOT, load_profiles, load_records, projection
+from .model import CAREER, ROOT, load_profiles, load_records, projection
 from .render import linkedin
 
 
@@ -16,13 +17,13 @@ def parser():
     subs = cli.add_subparsers(dest="command", required=True)
     validate = subs.add_parser("validate", help="Check facts, policy, references and profiles")
     validate.add_argument("--private", action="store_true", help="Also validate private/records.json")
-    generate = subs.add_parser("build", help="Generate a local review bundle")
+    generate = subs.add_parser("build", help="Refresh the four delivery PDFs, LinkedIn drafts and website data")
     for sub in (validate, generate):
-        sub.add_argument("--data", type=Path, default=ROOT / "data/career.json")
-        sub.add_argument("--allowlist", type=Path, default=ROOT / "views/allowlist.json")
-    generate.add_argument("--profile", default="general")
-    generate.add_argument("--length", choices=("one-page", "full"), default="one-page")
-    generate.add_argument("--template", choices=("ats", "reader"), default="ats")
+        sub.add_argument("--data", type=Path, help="Use a separate data file for validation or a custom bundle")
+        sub.add_argument("--allowlist", type=Path, help="Optional external policy for a custom bundle")
+    generate.add_argument("--profile", help="Generate a separate targeted review bundle")
+    generate.add_argument("--length", choices=("one-page", "full"))
+    generate.add_argument("--template", choices=("ats", "reader"))
     generate.add_argument("--jd", type=Path, help="Local plain-text job description")
     generate.add_argument("--out", type=Path, help="Dedicated bundle directory under build/")
     generate.add_argument("--text-only", action="store_true", help="Skip the PDF toolchain")
@@ -37,13 +38,17 @@ def main(argv=None):
     args = parser().parse_args(argv)
     try:
         if args.command == "build":
-            jd = args.jd.read_text(encoding="utf-8-sig") if args.jd else ""
-            print(build(args.profile, args.length, args.template, jd, args.out, args.text_only,
-                        args.data, args.allowlist))
+            if any((args.profile, args.length, args.template, args.jd, args.out, args.data, args.allowlist)):
+                jd = args.jd.read_text(encoding="utf-8-sig") if args.jd else ""
+                print(build(args.profile or "general", args.length or "one-page", args.template or "ats",
+                            jd, args.out, args.text_only, args.data or CAREER, args.allowlist))
+            else:
+                print(build_collection(text_only=args.text_only))
+                print("Manual materials: manual/")
         elif args.command == "prepare-tex":
             print(build(out=ROOT / "build/root-latex", text_only=True))
         elif args.command == "validate":
-            data, rules = load_records(args.data, args.allowlist, ROOT / "private/records.json" if args.private else None)
+            data, rules = load_records(args.data or CAREER, args.allowlist, ROOT / "private/records.json" if args.private else None)
             for channel in ("resume", "linkedin", "website"):
                 projection(data, rules, channel)
             print(f"Validated {len(data['roles'])} roles, {len(data['claims'])} claims and {len(load_profiles())} profiles.")

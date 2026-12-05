@@ -7,6 +7,7 @@
 /resume_ats*.log
 /resume_ats*.out
 /build/
+/manual/
 /private/
 /.venv/
 __pycache__/

@@ -32,7 +32,10 @@ const result = await build({
   }],
 });
 const moduleUrl = "data:text/javascript;base64," + Buffer.from(result.outputFiles[0].contents).toString("base64");
-const { resume, publicResume } = await import(moduleUrl);
+const { resume, publicResume } = await import(moduleUrl).catch((failure) => {
+  // A stack trace from a data URL would print the entire bundled website and profile.
+  throw new Error("Website could not consume the career feed: " + failure.message);
+});
 const input = JSON.parse(await readFile(generated, "utf8"));
 assert.deepEqual(resume, input);
 const output = publicResume([]);

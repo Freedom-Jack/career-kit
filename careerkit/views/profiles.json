@@ -22,18 +22,29 @@
     "perRole": 3
   },
   "architect": {
+    "headline": "AI/ML Architecture & Engineering",
     "priority": [
-      "architecture",
-      "RAG",
+      "LangGraph",
+      "vLLM",
       "migration",
-      "PII"
+      "evaluation",
+      "regression",
+      "LLM-as-a-Judge",
+      "RAG",
+      "OpenLineage",
+      "machine learning",
+      "Python",
+      "agents"
     ],
     "perRole": 3
   },
   "director": {
+    "headline": "Engineering Leadership & Delivery",
+    "experienceFirst": true,
     "priority": [
       "leadership",
       "cross-functional",
+      "technical strategy",
       "delivery",
       "business impact"
     ],

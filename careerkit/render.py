@@ -3,7 +3,7 @@
 from itertools import groupby
 from urllib.parse import quote
 
-from .model import ROOT, check_json_resume, claim_text, date_range, position, write_json
+from .model import PACKAGE, check_json_resume, claim_text, date_range, position, write_json
 
 TEX = {"\\": r"\textbackslash{}", "{": r"\{", "}": r"\}", "$": r"\$", "&": r"\&",
        "#": r"\#", "_": r"\_", "%": r"\%", "~": r"\textasciitilde{}", "^": r"\textasciicircum{}",
@@ -25,13 +25,15 @@ def linked(url, label):
     return r"\resumelink{" + url_arg(url) + "}{" + tex(label) + "}"
 
 
-def latex(view, selected, layout, length):
+def latex(view, selected, layout, length, profile):
     person = view["identity"]
     contacts = " • ".join(linked(p["url"], p["label"]) for p in person["profiles"])
     body = [r"\vspace*{-1.2\baselineskip}", r"\begin{center}",
-            r"{\LARGE \textbf{" + tex(person["name"]) + r"}}\\", r"\vspace{3pt}",
-            linked("mailto:" + person["email"], person["email"]) + r" \\", contacts,
-            r"\end{center}", r"\vspace{-10pt}", r"\section{Summary}", tex(person["summary"])]
+            r"{\LARGE \textbf{" + tex(person["name"]) + r"}}\\"]
+    if profile.get("headline"):
+        body.append(r"{\small\textbf{" + tex(profile["headline"]) + r"}}\\")
+    body.extend([r"\vspace{3pt}", linked("mailto:" + person["email"], person["email"]) + r" \\", contacts,
+                 r"\end{center}", r"\vspace{-10pt}", r"\section{Summary}", tex(person["summary"])])
     skill_block = []
     if view["skills"]:
         skill_block.extend([r"\section{Technical Skills}", r"\vspace{2pt}"])
@@ -39,7 +41,8 @@ def latex(view, selected, layout, length):
                   for s in view["skills"].values()]
         skill_block.append((" " + r"\\" + "\n").join(groups))
     expanded = layout == "reader" and length == "full"
-    if not expanded:
+    experience_first = expanded or profile.get("experienceFirst", False)
+    if not experience_first:
         body.extend(skill_block)
     roles = [(key, r) for key, r in view["roles"].items() if selected[key]]
     if roles:
@@ -66,7 +69,7 @@ def latex(view, selected, layout, length):
             body.append(r"\end{resumeRole}")
             if short_role:
                 body.append(r"\end{minipage}\par")
-    if expanded:
+    if experience_first:
         body.extend(skill_block)
     if view["education"]:
         body.append(r"\section{Education}")
@@ -80,8 +83,8 @@ def latex(view, selected, layout, length):
     if view["certificates"]:
         body.extend([r"\section{Certifications}",
                      tex(", ".join(c["name"] for c in view["certificates"].values()))])
-    template = (ROOT / "templates/ats.tex").read_text(encoding="utf-8")
-    layout_tex = (ROOT / "templates/reader-layout.tex").read_text(encoding="utf-8") if layout == "reader" else ""
+    template = (PACKAGE / "templates/ats.tex").read_text(encoding="utf-8")
+    layout_tex = (PACKAGE / "templates/reader-layout.tex").read_text(encoding="utf-8") if layout == "reader" else ""
     if expanded:
         layout_tex = "\\def\\ResumeExpanded{}\n" + layout_tex
     return template.replace("%%LAYOUT%%", layout_tex).replace("%%CONTENT%%", "\n".join(body))
@@ -163,15 +166,16 @@ def linkedin(view):
     return "\n".join(lines).rstrip() + "\n"
 
 
-def write_views(folder, resume, li, web, selected, decisions, profile, length, layout):
-    def text_file(name, value):
-        (folder / name).write_text(value, encoding="utf-8", newline="\n")
+def write_resume(folder, resume, selected, layout, length, profile, *, include_static):
+    (folder / "resume.tex").write_text(latex(resume, selected, layout, length, profile),
+                                       encoding="utf-8", newline="\n")
+    if include_static:
+        (folder / "resume-static.tex").write_text("\\def\\ResumeStatic{}\n\\input{resume.tex}\n",
+                                                 encoding="utf-8", newline="\n")
 
-    text_file("resume.tex", latex(resume, selected, layout, length))
-    text_file("resume-static.tex", "\\def\\ResumeStatic{}\n\\input{resume.tex}\n")
-    text_file("linkedin.md", linkedin(li))
+
+def write_website(folder, web):
     site, standard, gaps = website(web)
-    write_json(folder / "website" / "content" / "resume.json", site)
-    write_json(folder / "website" / "resume.json", standard)
-    write_json(folder / "review.json", {"profile": profile, "length": length, "template": layout,
-              "selection": decisions, "websiteGaps": gaps})
+    write_json(folder / "content/resume.json", site)
+    write_json(folder / "resume.json", standard)
+    return gaps

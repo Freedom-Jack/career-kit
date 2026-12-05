@@ -19,9 +19,9 @@ flowchart LR
 | 层 | 文件与职责 |
 | --- | --- |
 | 原始记录 | `private/` 保存本机导入的职业栏目、版本和待确认项。原件不供渲染器读取。保留更详细的历史记录时写明版本和定位。 |
-| 事实 | `data/career.json` 使用稳定 ID、出处、记录状态和可复用的指标。此公共仓库中的这个文件只能收录已公开、适合出现在 Git 历史的资料。内部客户信息、原始导出和私人笔记留在私有存储。 |
-| 选择和描述 | `views/allowlist.json` 按记录 ID 逐渠道授权生成。`views/profiles.json` 控制已有事实的顺序和数量。JD 只匹配已有主题。职位方向不改变实际任职头衔。 |
-| 展示和交付 | 复用 LaTeX 版式、LinkedIn 可复制的分节草稿、JSON Resume 和现有网站的严格输入格式。构建物位于被 Git 忽略的 `build/`。 |
+| 事实 | 根目录 `career.json` 使用稳定 ID、出处、记录状态和可复用的指标。此公共仓库中的这个文件只能收录适合出现在 Git 历史的资料。内部客户信息、原始导出和私人笔记留在私有存储。 |
+| 选择和描述 | 同一文件的 `allowlist` 按记录 ID 逐渠道授权生成。`careerkit/views/profiles.json` 控制选材、标题和栏目次序。JD 只匹配已有主题。职位方向不改变实际任职头衔。 |
+| 展示和交付 | 根目录放普通 PDF。`manual/` 放三份上传用 PDF 和 LinkedIn 草稿、核对入口。网站和审阅数据放在 `build/`。这些输出都被源码分支忽略。 |
 
 ## 设计决定
 
@@ -54,7 +54,7 @@ Python 负责校验、选材、生成和导入。pdfLaTeX 负责排版，pypdf �
 已有网站会读取 GitHub、LinkedIn 两个 profile 并从自己的 schema 解析页面输入。便携 JSON 可保存无日期证书；网站的严格契约会将该缺口列入本地审阅报告。下列命令使用已安装依赖的网站工作副本运行原有 schema 和 `publicResume()`，从内存传入新 JSON，整个检查只读取网站代码。
 
 ```sh
-node tools/check-site.mjs /path/to/My-Website build/career/general-one-page-ats/website/content/resume.json
+node careerkit/tools/check-site.mjs /path/to/My-Website build/website/content/resume.json
 ```
 
-岗位筛选是确定性的主题匹配。缺少证据的能力、职级、业绩和年限仍然缺少证据。跨机器要求逐字节一致时要固定 TeX 与字体版本；本次复验范围见[验证报告](verification.md)。
+网站构建时自动读取已发布 JSON 的接法见[维护流程](migration.md#网站数据)。跨机器要求逐字节一致时要固定 TeX 与字体版本。本次复验范围见[验证报告](verification.md)。[数据 Schema](../schemas/career.schema.json) · [开源方案比较](research.md)
