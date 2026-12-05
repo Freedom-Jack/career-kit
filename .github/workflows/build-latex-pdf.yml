@@ -7,37 +7,58 @@ on:
       - main
     paths:
       - "resume_ats.tex"
+      - "resume_ats_static.tex"
       - ".github/workflows/build-latex-pdf.yml"
-
-permissions:
-  contents: write
 
 jobs:
   build-pdf:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: publish-resume-pdf
+      cancel-in-progress: false
 
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0   # important so we can push back
+          # Build the current source even if an older run was queued or retried.
+          ref: main
 
-      # Use a LaTeX build action (easy mode)
       - name: Compile LaTeX
         uses: xu-cheng/latex-action@v4
         with:
-          root_file: resume_ats.tex
+          root_file: |
+            resume_ats.tex
+            resume_ats_static.tex
 
-      - name: Rename compiled PDF
+      - name: Publish both PDFs to resume-pdf
+        shell: bash
         run: |
-          ls
+          output_dir=$(mktemp -d "$RUNNER_TEMP/resume-pdf.XXXXXX")
+          test -s resume_ats.pdf
+          test -s resume_ats_static.pdf
+          mv resume_ats.pdf "$output_dir/QijinXu_Resume.pdf"
+          mv resume_ats_static.pdf "$output_dir/QijinXu_Resume_Static.pdf"
 
-          mv resume_ats.pdf QijinXu_Resume.pdf
+          publish_ref=refs/heads/resume-pdf
+          published=$(git ls-remote --heads origin "$publish_ref")
+          if [[ -n "$published" ]]; then
+            git fetch --depth=1 origin "$publish_ref"
+            git switch --detach FETCH_HEAD
+          else
+            git switch --orphan resume-pdf
+          fi
 
-      - name: Commit updated PDF
-        run: |
+          mv "$output_dir/QijinXu_Resume.pdf" "$output_dir/QijinXu_Resume_Static.pdf" .
+          git add QijinXu_Resume.pdf QijinXu_Resume_Static.pdf
+          if git diff --cached --quiet --no-textconv --no-ext-diff; then
+            exit 0
+          fi
+
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add QijinXu_Resume.pdf
-          git diff --cached --quiet || git commit -m "Update resume PDF [skip ci]"
-          git push
+          git commit -m "Update resume PDFs"
+          git push origin "HEAD:$publish_ref"

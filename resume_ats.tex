@@ -15,15 +15,22 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage{hyperref}
-\definecolor{ResumeLinkColor}{RGB}{10,102,194} % Accessible link blue
+\ifdefined\ResumeStatic
+  \newcommand{\resumelink}[2]{#2}
+  \newcommand{\resourcelinks}[1]{}
+\else
+  \usepackage{hyperref}
+  \definecolor{ResumeLinkColor}{RGB}{10,102,194}
+  \hypersetup{
+      colorlinks=true,
+      linkcolor=ResumeLinkColor,
+      urlcolor=ResumeLinkColor,
+      pdfborder={0 0 0},
+  }
+  \newcommand{\resumelink}[2]{\href{#1}{#2}}
+  \newcommand{\resourcelinks}[1]{\hfill{\footnotesize #1}}
+\fi
 \input{glyphtounicode}
-\hypersetup{
-    colorlinks=true,
-    linkcolor=ResumeLinkColor,
-    urlcolor=ResumeLinkColor,
-    pdfborder={0 0 0},
-}
 \pdfgentounicode=1
 
 % Page setup
@@ -36,7 +43,6 @@
 \addtolength{\topmargin}{-.75in}
 \addtolength{\textheight}{1.5in}
 
-\urlstyle{same}
 \raggedbottom
 \raggedright
 \setlength{\tabcolsep}{0in}
@@ -72,7 +78,7 @@
 \newcommand{\daterange}[2]{#1 -- #2}
 
 \newcommand{\linktag}[2]{%
-  \href{#2}{\textcolor{ResumeLinkColor}{\textsf{\textsc{#1}}}}%
+  \resumelink{#2}{\textcolor{ResumeLinkColor}{\textsf{\textsc{#1}}}}%
 }
 
 \newenvironment{resumeRole}[2]{
@@ -91,8 +97,8 @@
 \begin{center}
     {\LARGE \textbf{Qijin Xu}}\\
     \vspace{3pt}
-    \href{mailto:qxjack@gmail.com}{qxjack@gmail.com} \\
-    \href{https://github.com/Freedom-Jack}{github.com/Freedom-Jack} • \href{https://www.linkedin.com/in/qijin-x-4899671a9/}{linkedin.com/in/qijin-x} • \href{https://qijinxu.com/}{qijinxu.com}
+    \resumelink{mailto:qxjack@gmail.com}{qxjack@gmail.com} \\
+    \resumelink{https://github.com/Freedom-Jack}{github.com/Freedom-Jack} • \resumelink{https://www.linkedin.com/in/qijin-x-4899671a9/}{linkedin.com/in/qijin-x} • \resumelink{https://qijinxu.com/}{qijinxu.com}
 \end{center}
 
 \vspace{-10pt}
@@ -122,7 +128,7 @@ Lead AI/ML Architect and Tech Lead at CGI's AI Center of Excellence with 5+ year
 \end{resumeRole}
 
 \begin{resumeRole}{Data Architect and Engineering Lead, Senior Consultant}{\daterange{Aug 2023}{Dec 2024}}
-    \item CGI Impact Award 2024: Architected and shipped an LLM-powered enterprise RAG chatbot (LangChain, Azure/AWS/GCP); achieved \textasciitilde 90\% autonomous resolution for a 50,000+ user base and delivered 525\% ROI in 12 months. \hfill{\footnotesize\linktag{Product Page}{https://www.cgi.com/canada/en-ca/insurance-chatbot}, \linktag{Coverage}{https://www.cgi.com/canada/en-ca/article/insurance/ai-chatbots-insurance-are-transforming-customer-service}}
+    \item CGI Impact Award 2024: Architected and shipped an LLM-powered enterprise RAG chatbot (LangChain, Azure/AWS/GCP); achieved \textasciitilde 90\% autonomous resolution for a 50,000+ user base and delivered 525\% ROI in 12 months.\resourcelinks{\linktag{Product Page}{https://www.cgi.com/canada/en-ca/insurance-chatbot}, \linktag{Coverage}{https://www.cgi.com/canada/en-ca/article/insurance/ai-chatbots-insurance-are-transforming-customer-service}}
     \item Built an OpenLineage-based data lineage tool auto-documenting extensible multi-source data flows, with LLM-assisted root-cause analysis for production incident investigation.
     \item Automated regulatory rule updates for a leading multinational enterprise with LLMs, reducing manual update effort by \textasciitilde 80\%.
 \end{resumeRole}

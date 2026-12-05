@@ -6,15 +6,12 @@ A version-controlled home for my professional materials and the workflows that k
 
 ## How it works
 
-**Edit source → Push changes → GitHub Actions → Update the browser-viewable PDF**
+Edit `resume_ats.tex` on `main`. GitHub Actions generates both PDFs from that source and publishes them on `resume-pdf`, so builds leave `main` alone.
 
-My résumé is maintained in this repository. When I push updates, GitHub Actions builds the PDF and updates its stable path in the repository.
+- [Regular résumé PDF](https://github.com/Freedom-Jack/career-kit/blob/resume-pdf/QijinXu_Resume.pdf) with clickable links.
+- [Static résumé PDF](https://github.com/Freedom-Jack/career-kit/blob/resume-pdf/QijinXu_Resume_Static.pdf) with contact details as plain text and no embedded links.
 
-## What's here today
-
-- **Résumé source** — One place to maintain and version my résumé.
-- **Automated PDF builds** — GitHub Actions rebuilds and commits the PDF only when the output changes.
-- **Stable public PDF** — The [résumé PDF](https://github.com/Freedom-Jack/career-kit/blob/main/QijinXu_Resume.pdf) opens directly in the browser and is updated automatically.
+To build both locally, run `latexmk -pdf resume_ats.tex resume_ats_static.tex`. The static `.tex` file selects the link-free mode and reads the regular source. Git ignores both generated PDFs and their auxiliary files on `main`.
 
 ## Where it could go
 
