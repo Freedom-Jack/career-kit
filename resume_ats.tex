@@ -28,7 +28,7 @@
       pdfborder={0 0 0},
   }
   \newcommand{\resumelink}[2]{\href{#1}{#2}}
-  \newcommand{\resourcelinks}[1]{\hfill{\footnotesize #1}}
+  \newcommand{\resourcelinks}[1]{\hspace{0.5em}\hfill\mbox{\footnotesize #1}}
 \fi
 \input{glyphtounicode}
 \pdfgentounicode=1
@@ -122,20 +122,20 @@ Lead AI/ML Architect and Tech Lead at CGI's AI Center of Excellence with 5+ year
 
 \begin{resumeRole}{Lead AI/ML Architect | Tech Lead, AI Center of Excellence}{\daterange{Jan 2025}{Present}}
     \item CGI Impact Award 2026: Led development of an LLM-powered Email Agent for enterprise email workflows, achieving 89\% autonomous handling across 2,000+ emails per month.
-    \item Lead architecture and development of an AI agent for a proprietary legacy programming language, combining LangGraph orchestration, RAG, vLLM-served models, grammar-constrained generation, PII controls, and business-rule extraction; projected to reduce manual effort by 50\% and support legacy-system migration.
+    \item Lead development of a migration agent for a proprietary legacy language using LangGraph, RAG, vLLM, grammar constraints, PII controls, and business-rule extraction, targeting 50\% less manual work.
     \item Architected a scalable agent evaluation pipeline with SME-adjudicated rubrics, reference cases, regression suites, and calibrated LLM-as-a-Judge evaluators for decision tasks with noisy and conflicting human labels.
     \item Drive technical direction across 13+ AI initiatives for a leading global enterprise, guiding architecture and delivery across a cross-functional team of about 20.
 \end{resumeRole}
 
 \begin{resumeRole}{Data Architect and Engineering Lead, Senior Consultant}{\daterange{Aug 2023}{Dec 2024}}
-    \item CGI Impact Award 2024: Architected and shipped an LLM-powered enterprise RAG chatbot (LangChain, Azure/AWS/GCP); achieved \textasciitilde 90\% autonomous resolution for a 50,000+ user base and delivered 525\% ROI in 12 months.\resourcelinks{\linktag{Product Page}{https://www.cgi.com/canada/en-ca/insurance-chatbot}, \linktag{Coverage}{https://www.cgi.com/canada/en-ca/article/insurance/ai-chatbots-insurance-are-transforming-customer-service}}
-    \item Built an OpenLineage-based data lineage tool auto-documenting extensible multi-source data flows, with LLM-assisted root-cause analysis for production incident investigation.
-    \item Automated regulatory rule updates for a leading multinational enterprise with LLMs, reducing manual update effort by \textasciitilde 80\%.
+    \item CGI Impact Award 2024: Designed and shipped an enterprise RAG chatbot (LangChain, Azure/AWS/GCP). Achieved \textasciitilde 90\% autonomous resolution for 50,000+ users and 525\% ROI in 12 months.\resourcelinks{\linktag{Product}{https://www.cgi.com/canada/en-ca/insurance-chatbot}, \linktag{Coverage}{https://www.cgi.com/canada/en-ca/article/insurance/ai-chatbots-insurance-are-transforming-customer-service}}
+    \item Built OpenLineage automation for multi-source lineage and LLM-assisted incident root-cause analysis.
+    \item Automated regulatory rule updates with LLMs for a multinational, cutting manual work by \textasciitilde 80\%.
 \end{resumeRole}
 
 \begin{resumeRole}{Data Engineer, Consultant}{\daterange{Aug 2021}{Jul 2023}}
     \item Shipped a machine learning (Gradient-Boost + Logistic Regression) loss-ratio model that lifted recovered fraud losses 321\% vs a leading global enterprise benchmark, batch-scoring in a Python/T-SQL pipeline.
-    \item Managed Canada's largest automobile-insurance policy-history database (2TB, SQL Server) with 99.9\% uptime and under 200 ms median queries; built production ETL/ELT pipelines for 22+ data marts, cutting report runtime from 30 min to 5 min.
+    \item Managed Canada's largest auto-insurance policy-history database (2 TB, SQL Server) at 99.9\% uptime with sub-200 ms median queries. Built ETL/ELT for 22+ data marts, cutting report runtime from 30 to 5 min.
 \end{resumeRole}
 
 \resumeCompany{Elder Laboratory, York University}{}
