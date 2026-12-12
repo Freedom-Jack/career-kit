@@ -1,5 +1,7 @@
 # Career repository architecture
 
+Career Kit maintains Qijin Xu’s résumé. It records his contributions to projects and their documented outcomes. Project previews belong in each project’s repository. The website is responsible for selecting and refreshing them.
+
 `career.json` stores public career facts, sources, approved wording, and publication permissions. Résumés, LinkedIn, and the website select their own content. Changing a fact updates the outputs that use it on the next build. [Career data](../../career.json) · [Data schema](../schemas/career.schema.json)
 
 ```mermaid

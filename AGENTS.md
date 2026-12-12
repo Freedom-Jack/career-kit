@@ -1,6 +1,10 @@
 # Career Repository
 
-Keep the regular résumé PDF link prominent on the README. Put maintainer instructions in its collapsible section. Store public career facts and channel permissions in the root `career.json`.
+## Scope
+
+- Keep Career Kit focused on Qijin Xu’s résumé. Maintain public career facts and channel permissions in the root `career.json`. Reuse those facts for résumé editions, LinkedIn drafts, and website résumé data.
+- Record personal contributions and outcomes here. Keep each project’s `.showcase/` description, images, and demos in its own repository. Keep project selection, display, and bulk update tools in the website repository.
+- Keep the GitHub description brief and the regular PDF link first in the README after the title. Use a short introduction and a few relevant links. Keep maintenance instructions inside the collapsible section.
 
 ## Update career data
 
@@ -24,6 +28,8 @@ python career.py build
 ## Publish
 
 Follow the owner's authorization for source pushes, website changes, and LinkedIn updates. Source branches ignore `manual/`, `build/`, `private/`, and the generated root PDF. Manual publication from `main` updates the regular PDF and `website/resume.json` on `resume-pdf`. [Publishing workflow](careerkit/docs/migration.md#publishing-on-github)
+
+Keep the [public PDF link](https://github.com/Freedom-Jack/career-kit/blob/resume-pdf/QijinXu_Resume.pdf) stable for readers and the website. Skip GitHub Releases and version tags for routine résumé updates.
 
 ## Git attribution
 
