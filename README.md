@@ -1,8 +1,6 @@
 # Qijin Xu · Résumé
 
-**[View my résumé (one-page PDF)](https://github.com/Freedom-Jack/career-kit/blob/resume-pdf/QijinXu_Resume.pdf)**
-
-I’m a Lead AI/ML Architect and Tech Lead at CGI’s AI Center of Excellence. I build AI agents that handle enterprise email and help engineers migrate legacy code.
+**[View my résumé (one-page PDF)](https://github.com/Freedom-Jack/career-kit/blob/resume-pdf/QijinXu_Resume.pdf)** · [Read online](https://qijinxu.com/resume/)
 
 [Website](https://qijinxu.com/) · [Projects](https://qijinxu.com/work/) · [LinkedIn](https://www.linkedin.com/in/qijin-x-4899671a9/)
 

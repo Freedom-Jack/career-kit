@@ -4,7 +4,8 @@
 
 - Keep Career Kit focused on Qijin Xu’s résumé. Maintain public career facts and channel permissions in the root `career.json`. Reuse those facts for résumé editions, LinkedIn drafts, and website résumé data.
 - Record personal contributions and outcomes here. Keep each project’s `.showcase/` description, images, and demos in its own repository. Keep project selection, display, and bulk update tools in the website repository.
-- Keep the GitHub description brief and the regular PDF link first in the README after the title. Use a short introduction and a few relevant links. Keep maintenance instructions inside the collapsible section.
+- Use the owner’s name and the repository’s purpose in the GitHub description and README. Keep employers, job titles, years of experience, and changing areas of work in `career.json` and the résumés it generates. A career change should require no edits to the repository introduction.
+- Put the regular PDF link first after the README title, followed by the web résumé and a few personal links. Keep maintenance instructions inside the collapsible section.
 
 ## Update career data
 
