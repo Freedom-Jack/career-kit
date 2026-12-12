@@ -1,4 +1,4 @@
-# Qijin Xu · Résumé
+# Career-Kit
 
 **[View my résumé (one-page PDF)](https://github.com/Freedom-Jack/career-kit/blob/resume-pdf/QijinXu_Resume.pdf)** · [Read online](https://qijinxu.com/resume/)
 
